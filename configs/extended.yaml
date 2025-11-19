@@ -1,0 +1,326 @@
+model:
+  model_name: EfficientNet
+  model_kwargs:
+    num_classes: 1
+    model_name: efficientnet_b3
+    weights: EfficientNet_B3_Weights.DEFAULT
+  weights_path: null
+  thresholds:
+    cls: 0.47604912519454956
+transforms:
+  augmentations:
+    Resize:
+      height: 512
+      width: 512
+    Affine:
+      p: 0.35
+      translate_percent:
+      - -0.0625
+      - 0.0625
+      scale:
+      - 0.9
+      - 1.1
+      rotate:
+      - -45
+      - 45
+      shear: 0
+      border_mode: 0
+      fill: 0
+      keep_ratio: false
+    RandomRotate90:
+      p: 1
+    HorizontalFlip:
+      p: 0.5
+    VerticalFlip:
+      p: 0.5
+    GridDistortion:
+      p: 0.2
+    OpticalDistortion:
+      p: 0.5
+      distort_limit:
+      - -0.3
+      - 0.3
+      interpolation: 1
+      mask_interpolation: 0
+      mode: camera
+      keypoint_remapping_method: mask
+      border_mode: 0
+      value: 0
+      mask_value: 0
+      min_area: 0
+      min_visibility: 0
+      remove_invisible: false
+    CLAHE:
+      clip_limit: 1.5
+      tile_grid_size:
+      - 8
+      - 8
+      p: 0.35
+    RandomBrightnessContrast:
+      brightness_limit:
+      - -0.1
+      - 0.1
+      contrast_limit:
+      - -0.2
+      - 0.2
+      brightness_by_max: true
+      ensure_safe_range: false
+      p: 0.5
+    RandomGamma:
+      gamma_limit:
+      - 80
+      - 120
+      p: 0.5
+    Sharpen:
+      p: 0.35
+      alpha:
+      - 0.02
+      - 0.2
+    PixelDropout:
+      p: 0.3
+    GridDropout:
+      p: 0.1
+      ratio: 0.35
+    Normalize:
+      mean:
+      - 0.0898
+      - 0.0898
+      - 0.0898
+      std:
+      - 0.2044
+      - 0.2044
+      - 0.2044
+      max_pixel_value: 1
+    ToTensorV2: {}
+  params: {}
+datasets:
+  vindr_cls:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/vindr/data
+    ann_files:
+      train: /home/mammography_data/input/vindr/train.csv
+      valid: /home/mammography_data/input/vindr/test.csv
+      test: /home/mammography_data/input/vindr/test.csv
+    kwargs:
+      mask_dir: /home/mammography_data/input/vindr/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+    ignore_classes:
+    - BI-RADS 3
+    - BI-RADS 4
+    class_map:
+      BI-RADS 1: 0
+      BI-RADS 2: 0
+      BI-RADS 5: 1
+  inbreast_cls:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/INBreast/data
+    ann_files:
+      train: /home/mammography_data/input/INBreast/train.csv
+      valid: /home/mammography_data/input/INBreast/valid.csv
+      test: /home/mammography_data/input/INBreast/valid.csv
+    kwargs:
+      mask_dir: /home/mammography_data/input/INBreast/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+    ignore_classes:
+    - '3'
+    - 4a
+    - 4b
+    - 4c
+    class_map:
+      '1': 0
+      '2': 0
+      '5': 1
+      '6': 1
+  cmmd_cls:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/TheChineseMammographyDatabase/data
+    ann_files:
+      train: /home/mammography_data/input/TheChineseMammographyDatabase/train.csv
+      valid: /home/mammography_data/input/TheChineseMammographyDatabase/test.csv
+      test: /home/mammography_data/input/TheChineseMammographyDatabase/test.csv
+    kwargs:
+      mask_dir: /home/mammography_data/input/TheChineseMammographyDatabase/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+    ignore_classes: []
+    class_map:
+      B: 0
+      M: 1
+  cbis_cls:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/CBIS_DDSM/data
+    ann_files:
+      train: /home/mammography_data/input/CBIS_DDSM/train.csv
+      valid: /home/mammography_data/input/CBIS_DDSM/test.csv
+      test: /home/mammography_data/input/CBIS_DDSM/test.csv
+    kwargs:
+      ratio: 1
+      mask_dir: /home/mammography_data/input/CBIS_DDSM/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+    ignore_classes: []
+    class_map:
+      NO_OBJECT: 0
+      BENIGN_WITHOUT_CALLBACK: 0
+      BENIGN: 0
+      MALIGNANT: 1
+  mosmed_cls_test:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/mosmedai/data
+    ann_files:
+      valid: /home/mammography_data/input/mosmedai/test.csv
+      test: /home/mammography_data/input/mosmedai/test.csv
+    kwargs:
+      mask_dir: /home/mammography_data/input/mosmedai/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+  mosmed2_cls_test:
+    dataset: MammographyClassification
+    dataset_dir: /home/mammography_data/input/mosmedai_2/data
+    ann_files:
+      valid: /home/mammography_data/input/mosmedai_2/test.csv
+      test: /home/mammography_data/input/mosmedai_2/test.csv
+    kwargs:
+      mask_dir: /home/mammography_data/input/mosmedai_2/masks
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
+train:
+  training_arguments:
+    evaluation_strategy: epoch
+    save_strategy: epoch
+    per_device_train_batch_size: 40
+    per_device_eval_batch_size: 40
+    num_train_epochs: 30
+    dataloader_num_workers: 40
+    load_best_model_at_end: true
+    remove_unused_columns: false
+    no_cuda: false
+    seed: 398398
+    report_to:
+    - tensorboard
+    - mlflow
+    metric_for_best_model: eval_vicc_bal_auroc
+    greater_is_better: true
+    output_dir: experiments/augmentations_extended_4/output_dir
+    logging_dir: experiments/augmentations_extended_4/logging_dir
+  criterion:
+    type: FocalLoss
+    kwargs:
+      alpha: 0.5
+      gamma: 2.0
+      reduction: mean
+  optimizer:
+    type: AdamW
+    kwargs:
+      lr: 0.0001
+      betas:
+      - 0.9
+      - 0.999
+      weight_decay: 0.01
+      amsgrad: false
+  metrics:
+    AUROC:
+      kwargs: {}
+    F1Score:
+      kwargs: {}
+    Specificity:
+      kwargs: {}
+    Precision:
+      kwargs: {}
+    Recall:
+      kwargs: {}
+    Accuracy:
+      kwargs: {}
+  graphs:
+    threshold_curve: pr
+  trainer: BinaryClsTrainer
+  experiment_name: augmentations_extended_4
+  metrics_shared_kwargs:
+    task: binary
+  scheduler:
+    type: StepLR
+    kwargs:
+      gamma: 0.5
+      step_size: 10000
+run:
+  setup:
+    name: default_exp
+    kwargs:
+      eval_mode: custom
+      custom_eval_sets:
+        vindr_bal: vindr_cls
+        inbreast_bal: inbreast_cls
+        cmmd_bal: cmmd_cls
+        cbis_bal: cbis_cls
+        mosmed_perstudy:
+        - mosmed_cls_test
+        - mosmed2_cls_test
+        vicc_bal:
+        - vindr_cls
+        - inbreast_cls
+        - cmmd_cls
+        - cbis_cls
+  hpo:
+    enabled: false
+    strategy: grid
+    experiment_overrides:
+    - overrides:
+        train.training_arguments.seed:
+        - 1
+        - 5
+        - 7
+        - 42
+        - 100500
+    direction: maximize
+    eval_metric: eval_vicc_bal_auroc
+  environment:
+    cuda_visible_devices: '2'
+  tracking:
+    git:
+      diff_patch_base_commit: 0850d7813ab23479f6c9389a45bff7eb99bc38e9
+      launch_commit: 5ebfce5bc7010c3944ba9447fe1e8c39b3f0cb62
+    mlflow:
+      experiment: MammoMay
+      tracking_uri: http://10.100.199.34:5000
+misc:
+  common_kwargs:
+    kwargs:
+      reader_func: default_mammography_reader
+      reader_func_kwargs:
+        p_mask: 1
+        dicom_preprocess_kwargs:
+          modality_lut: false
+          voi_lut: false
+          photometric_interpretation: true
